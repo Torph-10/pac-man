@@ -37,3 +37,53 @@ class MazeLoader:
         except Exception as error:
             print(f"Unexpected maze generation error: {error}")
             return None
+
+    def get_player_start(self, maze: list[list[int]]) -> tuple[int, int]:
+
+        """Find a walkable starting position near the maze center."""
+
+        y = len(maze) // 2
+        x = len(maze[y]) // 2
+
+        if maze[y][x] != 15:
+            return x, y
+
+        # Search for a nearby walkable cell.
+        for row in range(len(maze)):
+            for col in range(len(maze[row])):
+                if maze[row][col] != 15:
+                    return col, row
+
+        raise ValueError("No walkable position found")
+
+
+def has_wall(cell: int, direction: int) -> bool:
+    return bool(cell & direction)
+
+
+def can_move(maze: list[list[int]], x: int, y: int, direction: int) -> bool:
+    """Check whether movement to a neighboring cell is allowed."""
+
+    if not (0 <= y < len(maze) and 0 <= x < len(maze[y])):
+        return False
+    if has_wall(maze[y][x], direction):
+        return False
+
+    if direction == 1:       # North
+        y -= 1
+    elif direction == 2:     # East
+        x += 1
+    elif direction == 4:     # South
+        y += 1
+    elif direction == 8:     # West
+        x -= 1
+    else:
+        return False
+
+    if not (0 <= y < len(maze) and 0 <= x < len(maze[y])):
+        return False
+
+    if maze[y][x] == 15:
+        return False
+
+    return True
