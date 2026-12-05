@@ -147,6 +147,21 @@ class MazeLoader:
 
         return positions
 
+    def get_ghost_positions(self, maze:
+                            list[list[int]]) -> list[tuple[int, int]]:
+        """Get the starting positions of the four ghosts."""
+        corners = [
+            "top_left",
+            "top_right",
+            "bottom_left",
+            "bottom_right"
+        ]
+
+        return [
+            self.get_corner_position(maze, corner)
+            for corner in corners
+        ]
+
 
 def has_wall(cell: int, direction: int) -> bool:
     """Check whether a cell has a wall in the given direction."""
@@ -283,3 +298,14 @@ if __name__ == "__main__":
                 else "NOT reachable"
             )
             print(f"{corner}: {result}")
+    ghost_positions = loader.get_ghost_positions(maze)
+    print("Ghost positions:", ghost_positions)
+
+    assert len(ghost_positions) == 4
+    assert len(set(ghost_positions)) == 4
+    assert all(
+        maze[y][x] != 15
+        for x, y in ghost_positions
+    )
+
+    print("Ghost position tests passed!")

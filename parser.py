@@ -36,7 +36,6 @@ class ParseConfig:
         return data
 
 
-
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         print("Error: usage: python3 pac-man.py config.json")
