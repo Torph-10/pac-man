@@ -1,6 +1,7 @@
-from maze.maze_loader import can_move
 import random
 import time
+from maze.maze_loader import can_move
+from collections import deque
 
 
 class Ghost:
@@ -69,34 +70,76 @@ class Ghost:
             + abs(self.y - player_y)
             )
 
-    def move_towards_player(self, maze: list[list[int]],
-                            player_x: int, player_y: int) -> bool:
-        """Move one step closer to the player when possible."""
+    def _get_bfs_distances(self, maze: list[list[int]], player_x: int,
+                           player_y: int) -> dict[tuple[int, int], int]:
+        """Calculate shortest path distances from the player using BFS."""
+        distances = {(player_x, player_y): 0}
+        queue = deque([(player_x, player_y)])
+        directions = [1, 2, 4, 8]
+
+        while queue:
+            x, y = queue.popleft()
+
+            for direction in directions:
+                if not can_move(maze, x, y, direction):
+                    continue
+
+                if direction == 1:
+                    next_x, next_y = x, y - 1
+                elif direction == 2:
+                    next_x, next_y = x + 1, y
+                elif direction == 4:
+                    next_x, next_y = x, y + 1
+                else:
+                    next_x, next_y = x - 1, y
+
+                next_position = (next_x, next_y)
+
+                if next_position in distances:
+                    continue
+
+                distances[next_position] = distances[(x, y)] + 1
+                queue.append(next_position)
+
+        return distances
+
+    def move_towards_player(
+        self,
+        maze: list[list[int]],
+        player_x: int,
+        player_y: int
+    ) -> bool:
+        """Move one step along the shortest path to the player."""
+        if self.is_eaten:
+            return False
+
+        distances = self._get_bfs_distances(
+            maze, player_x, player_y
+        )
+
         directions = [1, 2, 4, 8]
         best_direction = None
-        shortest_distance = self.distance_to_player(
-            player_x, player_y
-        )
+        shortest_distance = distances.get((self.x, self.y))
+
+        if shortest_distance is None or shortest_distance == 0:
+            return False
 
         for direction in directions:
             if not can_move(maze, self.x, self.y, direction):
                 continue
 
-            old_x, old_y = self.x, self.y
-
             if direction == 1:
-                self.y -= 1
+                next_position = (self.x, self.y - 1)
             elif direction == 2:
-                self.x += 1
+                next_position = (self.x + 1, self.y)
             elif direction == 4:
-                self.y += 1
-            elif direction == 8:
-                self.x -= 1
+                next_position = (self.x, self.y + 1)
+            else:
+                next_position = (self.x - 1, self.y)
 
-            distance = self.distance_to_player(player_x, player_y)
-            self.x, self.y = old_x, old_y
+            distance = distances.get(next_position)
 
-            if distance < shortest_distance:
+            if distance is not None and distance < shortest_distance:
                 shortest_distance = distance
                 best_direction = direction
 
@@ -105,9 +148,20 @@ class Ghost:
 
         return self.move(maze, best_direction)
 
-    def move_away_from_player(self, maze: list[list[int]],
-                              player_x: int, player_y: int) -> bool:
-        """Move away from the player when the ghost is edible."""
+    def move_away_from_player(
+        self,
+        maze: list[list[int]],
+        player_x: int,
+        player_y: int
+    ) -> bool:
+        """Move towards the cell furthest from the player by BFS distance."""
+        if self.is_eaten:
+            return False
+
+        distances = self._get_bfs_distances(
+            maze, player_x, player_y
+        )
+
         directions = [1, 2, 4, 8]
         best_direction = None
         greatest_distance = -1
@@ -116,22 +170,18 @@ class Ghost:
             if not can_move(maze, self.x, self.y, direction):
                 continue
 
-            old_x, old_y = self.x, self.y
-
             if direction == 1:
-                self.y -= 1
+                next_position = (self.x, self.y - 1)
             elif direction == 2:
-                self.x += 1
+                next_position = (self.x + 1, self.y)
             elif direction == 4:
-                self.y += 1
-            elif direction == 8:
-                self.x -= 1
+                next_position = (self.x, self.y + 1)
+            else:
+                next_position = (self.x - 1, self.y)
 
-            distance = self.distance_to_player(player_x, player_y)
+            distance = distances.get(next_position)
 
-            self.x, self.y = old_x, old_y
-
-            if distance > greatest_distance:
+            if distance is not None and distance > greatest_distance:
                 greatest_distance = distance
                 best_direction = direction
 
