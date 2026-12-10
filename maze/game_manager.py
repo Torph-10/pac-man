@@ -110,7 +110,6 @@ class GameManager:
             if self.power_mode.is_active():
                 self.score.add_points(200)
                 ghost.eat()
-
             else:
                 self.player.lose_life()
                 self.player.reset_position()
