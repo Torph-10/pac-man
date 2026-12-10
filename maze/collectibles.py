@@ -26,8 +26,11 @@ class CollectibleManager:
         return None
 
     def get_remaining_count(self) -> int:
-        """Return the total number of remaining pacgums."""
-        return len(self.regular_pacgums) + len(self.super_pacgums)
+        """Return the number of remaining pacgums."""
+        return (
+            len(self.regular_pacgums)
+            + len(self.super_pacgums)
+        )
 
     def all_collected(self) -> bool:
         """Check whether all pacgums have been collected."""
