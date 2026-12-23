@@ -1,15 +1,18 @@
+PYTHON = python3
+MAIN = pac-man.py
+CONFIG = config.json
+
 install:
-	pip install flake8 mypy
+	$(PYTHON) -m pip install -r requirements.txt
 
 run:
-	python3 pac-man.py config.json
+	$(PYTHON) $(MAIN) $(CONFIG)
 
 debug:
-	python3 -m pdb pac-man.py config.json
+	$(PYTHON) -m pdb $(MAIN) $(CONFIG)
 
 clean:
-	find . -type d -name __pycache__ -exec rm -rf {} +
-	rm -rf .mypy_cache
+	rm -rf __pycache__ */__pycache__ .mypy_cache
 
 lint:
 	flake8 .
